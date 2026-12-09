@@ -2,6 +2,9 @@
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+
+using NetTopologySuite.IO.Converters;
 
 namespace NetTopologySuite.Features
 {
@@ -19,6 +22,7 @@ namespace NetTopologySuite.Features
     /// JSON <see cref="JsonValueKind.Object"/>-valued properties are wrapped in their own
     /// <see cref="JsonElementAttributesTable"/> objects.
     /// </remarks>
+    [JsonConverter(typeof(GeoJsonConverterFactory))]
     public sealed class JsonElementAttributesTable : IPartiallyDeserializedAttributesTable
     {
         /// <summary>

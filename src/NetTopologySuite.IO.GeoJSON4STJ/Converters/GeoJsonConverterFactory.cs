@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using NetTopologySuite.Features;
 using NetTopologySuite.Geometries;
 
@@ -20,6 +21,28 @@ namespace NetTopologySuite.IO.Converters
         /// in "properties" as-is.
         /// </summary>
         public static readonly string DefaultIdPropertyName = "_NetTopologySuite_id";
+
+        /// <summary>
+        /// Gets the metadata for the values that appear in GeoJSON "properties" and feature ids:
+        /// the types that the converters produce when reading (e.g., <see cref="decimal"/>,
+        /// <see cref="JsonElementAttributesTable"/>, <see cref="T:object[]"/>) and common scalar
+        /// types.
+        /// <para/>
+        /// Applications that use source-generated metadata, such as trimmed or Native AOT
+        /// applications, add this resolver after their own context:
+        /// <code>
+        /// var options = new JsonSerializerOptions
+        /// {
+        ///     Converters = { new GeoJsonConverterFactory() },
+        ///     TypeInfoResolverChain = { MyJsonContext.Default, GeoJsonConverterFactory.TypeInfoResolver },
+        /// };
+        /// </code>
+        /// Listing your root GeoJSON type (e.g., <see cref="FeatureCollection"/>) in your own
+        /// context covers the geometries, features and attribute tables nested in it. Other types
+        /// used as attribute values belong in your context, too: your own types, enums, typed
+        /// collections (e.g., <c>List&lt;int&gt;</c>) and geometries (e.g., <see cref="LineString"/>).
+        /// </summary>
+        public static IJsonTypeInfoResolver TypeInfoResolver => StjSerializerContext.Default;
 
         private static readonly HashSet<Type> GeometryTypes = new HashSet<Type>
         {

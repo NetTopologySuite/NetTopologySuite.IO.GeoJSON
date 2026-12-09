@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 
 using NetTopologySuite.IO.Converters;
 
@@ -14,6 +15,7 @@ namespace NetTopologySuite.Features
     /// Modifications to this table will be observed on <see cref="RootObject"/>, and vice-versa,
     /// including modifications to nested objects and arrays.
     /// </remarks>
+    [JsonConverter(typeof(GeoJsonConverterFactory))]
     public sealed class JsonObjectAttributesTable : IPartiallyDeserializedAttributesTable
     {
         // request to future maintainers: please do not make this public until our System.Text.Json
