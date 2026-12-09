@@ -43,7 +43,7 @@ namespace NetTopologySuite.IO.Converters
                 if (propertyName != _idPropertyName)
                 {
                     writer.WritePropertyName(propertyName);
-                    JsonSerializer.Serialize(writer, value[propertyName], value.GetType(propertyName), options);
+                    JsonSerializer.Serialize(writer, value[propertyName], options.GetTypeInfo(value.GetType(propertyName)));
                 }
             }
 

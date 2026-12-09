@@ -54,7 +54,7 @@ namespace NetTopologySuite.IO.Converters
                     while (reader.TokenType != JsonTokenType.EndArray)
                     {
                         reader.AssertToken(JsonTokenType.StartObject);
-                        fc.Add(JsonSerializer.Deserialize<IFeature>(ref reader, options));
+                        fc.Add((IFeature)JsonSerializer.Deserialize(ref reader, options.GetTypeInfo(typeof(IFeature))));
 
                         reader.AssertToken(JsonTokenType.EndObject);
                         reader.ReadOrThrow();
@@ -83,7 +83,7 @@ namespace NetTopologySuite.IO.Converters
 
             writer.WriteStartArray("features");
             foreach (var feature in value)
-                JsonSerializer.Serialize(writer, feature, options);
+                JsonSerializer.Serialize(writer, feature, options.GetTypeInfo(typeof(IFeature)));
             writer.WriteEndArray();
 
             writer.WriteEndObject();

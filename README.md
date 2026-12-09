@@ -19,6 +19,30 @@ public void ConfigureServices(IServiceCollection services) {
 }
 ````
 
+### Trimming and Native AOT
+
+The package can be used in trimmed and Native AOT applications. As with any System.Text.Json usage in such applications, provide a source-generated `JsonSerializerContext` for your root types, and add `GeoJsonConverterFactory.TypeInfoResolver` after it for the values that GeoJSON attributes and feature ids contain (numbers, strings, `JsonElement`, `object[]`, nested attribute tables, ...):
+
+```csharp
+[JsonSerializable(typeof(FeatureCollection))]
+internal partial class MyJsonContext : JsonSerializerContext { }
+
+var options = new JsonSerializerOptions
+{
+    Converters = { new GeoJsonConverterFactory() },
+    TypeInfoResolverChain = { MyJsonContext.Default, GeoJsonConverterFactory.TypeInfoResolver },
+};
+
+// the overloads that take JsonTypeInfo<T> don't need reflection and are typed
+var featureCollectionInfo = (JsonTypeInfo<FeatureCollection>)options.GetTypeInfo(typeof(FeatureCollection));
+var featureCollection = JsonSerializer.Deserialize(json, featureCollectionInfo);
+string geoJson = JsonSerializer.Serialize(featureCollection, featureCollectionInfo);
+```
+
+Listing your root GeoJSON type covers the geometries, features and attribute tables nested in it. Other types used as attribute values belong in your context as well: your own types, enums, typed collections (e.g. `List<int>`) and geometries (e.g. `LineString`). So do the types you pass to `IPartiallyDeserializedAttributesTable.TryDeserializeJsonObject<T>`/`TryGetJsonObjectPropertyValue<T>`. Pass your options to those methods: without options, a read-only attribute table only covers the values that `GeoJsonConverterFactory.TypeInfoResolver` covers.
+
+The package never falls back to reflection on its own. `JsonSerializer` takes care of that for regular (JIT) applications. If you call the converters from `GeoJsonConverterFactory.CreateConverter` directly, pass options that have a `TypeInfoResolver`: for example `new DefaultJsonTypeInfoResolver()` on JIT, or the resolvers above.
+
 ## GeoJSON Usage
 
 **GeoJSON to `Geometry`**:
