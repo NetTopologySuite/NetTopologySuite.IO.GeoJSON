@@ -75,7 +75,7 @@ namespace NetTopologySuite.IO.Converters
                     return new JsonArrayInAttributesTableWrapper(arr, serializerOptions);
 
                 case JsonValue val:
-                    var jsonElement = JsonSerializer.Deserialize<JsonElement>(val, serializerOptions);
+                    var jsonElement = (JsonElement)JsonSerializer.Deserialize(val, serializerOptions.GetTypeInfo(typeof(JsonElement)));
                     Debug.Assert(jsonElement.ValueKind != JsonValueKind.Object && jsonElement.ValueKind != JsonValueKind.Array, "When this was developed, it wasn't possible to use JsonValue to model an Object or an Array.  This code will need to be updated.");
                     return JsonElementAttributesTable.ConvertValue(jsonElement);
 
@@ -86,7 +86,7 @@ namespace NetTopologySuite.IO.Converters
 
         internal static JsonNode ObjectToJsonNode(object obj, JsonSerializerOptions serializerOptions)
         {
-            return JsonSerializer.SerializeToNode(obj, obj?.GetType() ?? typeof(object), serializerOptions);
+            return JsonSerializer.SerializeToNode(obj, serializerOptions.GetTypeInfo(obj?.GetType() ?? typeof(object)));
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

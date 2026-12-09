@@ -44,7 +44,7 @@ namespace NetTopologySuite.IO.Converters
             if (value.GetOptionalId(_idPropertyName) is object id)
             {
                 writer.WritePropertyName("id");
-                JsonSerializer.Serialize(writer, id, id.GetType(), options);
+                JsonSerializer.Serialize(writer, id, options.GetTypeInfo(id.GetType()));
             }
 
             // bbox (optional)
@@ -53,11 +53,11 @@ namespace NetTopologySuite.IO.Converters
 
             // geometry
             writer.WritePropertyName("geometry");
-            JsonSerializer.Serialize(writer, value.Geometry, options);
+            JsonSerializer.Serialize(writer, value.Geometry, options.GetTypeInfo(typeof(Geometry)));
 
             // properties
             writer.WritePropertyName("properties");
-            JsonSerializer.Serialize(writer, value.Attributes, options);
+            JsonSerializer.Serialize(writer, value.Attributes, options.GetTypeInfo(typeof(IAttributesTable)));
 
             writer.WriteEndObject();
         }
@@ -139,7 +139,7 @@ namespace NetTopologySuite.IO.Converters
                         }
                         else
                         {
-                            var geometry = JsonSerializer.Deserialize<Geometry>(ref reader, options);
+                            var geometry = (Geometry)JsonSerializer.Deserialize(ref reader, options.GetTypeInfo(typeof(Geometry)));
                             feature.Geometry = geometry;
                             reader.ReadToken(JsonTokenType.EndObject);
                         }
@@ -154,7 +154,7 @@ namespace NetTopologySuite.IO.Converters
                         }
                         else
                         {
-                            feature.Attributes = JsonSerializer.Deserialize<IAttributesTable>(ref reader, options);
+                            feature.Attributes = (IAttributesTable)JsonSerializer.Deserialize(ref reader, options.GetTypeInfo(typeof(IAttributesTable)));
                             reader.ReadToken(JsonTokenType.EndObject);
                         }
 

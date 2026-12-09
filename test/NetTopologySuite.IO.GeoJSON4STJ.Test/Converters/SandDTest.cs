@@ -2,6 +2,7 @@
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using NetTopologySuite.IO.Converters;
 using NUnit.Framework;
 
@@ -25,7 +26,7 @@ namespace NetTopologySuite.IO.GeoJSON4STJ.Test.Converters
             get
             {
                 var res = new JsonSerializerOptions
-                    {ReadCommentHandling = JsonCommentHandling.Skip};
+                    {ReadCommentHandling = JsonCommentHandling.Skip, TypeInfoResolver = new DefaultJsonTypeInfoResolver()};
                 res.Converters.Add(GeoJsonConverterFactory);
                 return res;
             }

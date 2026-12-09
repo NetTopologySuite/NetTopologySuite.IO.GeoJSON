@@ -525,9 +525,11 @@ namespace NetTopologySuite.Features
             }
             else
             {
+                // without options, only the metadata in GeoJsonConverterFactory.TypeInfoResolver is available.
+                options ??= StjSerializerContext.Default.Options;
                 try
                 {
-                    deserialized = JsonSerializer.Deserialize<T>(elementToTransform, options);
+                    deserialized = (T)JsonSerializer.Deserialize(elementToTransform, options.GetTypeInfo(typeof(T)));
                     return true;
                 }
                 catch (JsonException)

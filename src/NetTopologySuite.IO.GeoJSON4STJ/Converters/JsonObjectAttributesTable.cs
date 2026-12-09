@@ -110,9 +110,10 @@ namespace NetTopologySuite.Features
         /// <inheritdoc />
         public bool TryDeserializeJsonObject<T>(JsonSerializerOptions options, out T deserialized)
         {
+            options ??= SerializerOptions;
             try
             {
-                deserialized = JsonSerializer.Deserialize<T>(RootObject, options ?? SerializerOptions);
+                deserialized = (T)JsonSerializer.Deserialize(RootObject, options.GetTypeInfo(typeof(T)));
                 return true;
             }
             catch (JsonException)
@@ -131,9 +132,10 @@ namespace NetTopologySuite.Features
                 return false;
             }
 
+            options ??= SerializerOptions;
             try
             {
-                deserialized = JsonSerializer.Deserialize<T>(elementToTransform, options ?? SerializerOptions);
+                deserialized = (T)JsonSerializer.Deserialize(elementToTransform, options.GetTypeInfo(typeof(T)));
                 return true;
             }
             catch (JsonException)
