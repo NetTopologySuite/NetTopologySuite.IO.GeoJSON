@@ -404,14 +404,16 @@ namespace NetTopologySuite.IO.Converters
                 switch (prop)
                 {
                     case "type":
-                        if (geometryType == null)
+                        if (geometryType != null)
                         {
-                            reader.ReadOrThrow();
-                            geometryType = Enum.TryParse((string)reader.Value, true, out GeoJsonObjectType parsedGeometryType)
-                                ? parsedGeometryType
-                                : throw new JsonReaderException($"Unknown geometry type '{(string)reader.Value}'");
-                            reader.ReadOrThrow();
+                            throw new JsonReaderException("Duplicate property 'type' in geometry");
                         }
+
+                        reader.ReadOrThrow();
+                        geometryType = Enum.TryParse((string)reader.Value, true, out GeoJsonObjectType parsedGeometryType)
+                            ? parsedGeometryType
+                            : throw new JsonReaderException($"Unknown geometry type '{(string)reader.Value}'");
+                        reader.ReadOrThrow();
 
                         break;
 
@@ -421,6 +423,10 @@ namespace NetTopologySuite.IO.Converters
                         if (reader.TokenType == JsonToken.Null)
                         {
                             reader.ReadOrThrow();
+                        }
+                        else if (reader.TokenType != JsonToken.StartArray)
+                        {
+                            throw new JsonReaderException("Expected token '[' not found");
                         }
                         else
                         {
